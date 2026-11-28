@@ -40,6 +40,24 @@ function app(language = 'en') {
   };
 }
 
+for (const [language, unsupported, noHit] of [['en', 'Unsupported enzyme', 'None'], ['ja', '未登録の酵素', 'なし']]) {
+  test(`recognizes enzyme names and distinguishes an unsupported enzyme (${language})`, () => {
+    const inspector = app(language);
+    inspector.elements.enz.value = ' ecori, BamHI, UnknownEnzyme ';
+    const html = inspector.analyze('GAATTC').cuts.innerHTML;
+    assert.ok(html.includes('<td>EcoRI</td><td>1</td>'));
+    assert.ok(html.includes('<td>BamHI</td><td>' + noHit + '</td>'));
+    assert.ok(html.includes('<td>UnknownEnzyme</td><td>' + unsupported + '</td>'));
+  });
+}
+
+test('IUPAC GC bounds include certain GC and allow both possibilities for ambiguity', () => {
+  const inspector = app();
+  for (const [seq, gc] of [['GCSN', '75.00–100.00%'], ['SW', '50.00%'], ['NN', '0.00–100.00%']]) {
+    assert.ok(inspector.analyze(seq).summary.textContent.endsWith(gc));
+  }
+});
+
 test('normalizes raw DNA and one multiline FASTA record', () => {
   for (const sequence of ['ga at\ttc\n', '>record\r\ngaa\r\nttc\r\n']) {
     const result = app().analyze(sequence);

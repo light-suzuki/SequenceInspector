@@ -15,9 +15,9 @@ Windows向けの小さなオフラインDNA配列確認ツールです。配列�
 
 ## 短いDNA配列を手元で読み解く / Inspecting a short DNA sequence
 
-1配列のORF候補と制限酵素の認識配列の開始位置（1始まり）を、ブラウザ内で一緒に確認できます。ORF探索は入力鎖の3フレームが対象です。逆鎖は逆相補配列で再解析してください。酵素名は大文字・小文字を区別します。`GAATTC` に `EcoRI` を指定すると1を返しますが、`ecori` や未登録名も画面では「なし」になります。GC%は全入力長に対する文字G・Cの割合で、曖昧塩基は分母に含みます。
+1配列のORF候補と制限酵素の認識配列の開始位置（1始まり）を、ブラウザ内で一緒に確認できます。ORF探索は入力鎖の3フレームが対象です。逆鎖は逆相補配列で再解析してください。`GAATTC` に `EcoRI` または `ecori` を指定すると位置1を返します。登録済みの酵素で完全一致がなければ「なし」、未登録名なら「未登録の酵素」と表示します。GC含量はIUPAC塩基が取り得る範囲で表示します。例として `GCSN` は75–100%です。
 
-Read forward-strand ORFs and 1-based recognition-site starts together in the browser. Run the reverse complement to examine the other strand. Enzyme names are case-sensitive: `GAATTC` gives position 1 for `EcoRI`, while `ecori` and unsupported names both display “None”. GC% counts literal G and C over the full input length, including ambiguous bases. [Worked examples and implementation](index.html)
+Read forward-strand ORFs and 1-based recognition-site starts together in the browser. Run the reverse complement to examine the other strand. Enzyme names are case-insensitive. `GAATTC` gives position 1 for `EcoRI` and `ecori`. A supported enzyme without an exact match shows “None”; an unknown name shows “Unsupported enzyme”. GC% shows the possible range for IUPAC ambiguity, e.g. 75–100% for `GCSN`. [Worked examples and implementation](index.html)
 
 ## Requirements / 必要条件
 
