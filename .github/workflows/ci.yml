@@ -22,6 +22,9 @@ jobs:
             if ($response.StatusCode -ne 200) { throw "Unexpected HTTP status" }
             . .\server_state.ps1
             if (!(Get-InspectorServer $state)) { throw "Cannot identify the server" }
+            $again.root = Join-Path $state.root 'another-copy'
+            if (Get-InspectorServer $again) { throw "Accepted a record from a different checkout" }
+            $again.root = $state.root
             $again.startedUtc = "0"
             if (Get-InspectorServer $again) { throw "Accepted a stale PID" }
           } finally {

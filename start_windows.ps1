@@ -59,7 +59,7 @@ try {
     if (-not $ready -or $process.HasExited) {
       throw "Sequence Inspector failed to start. See $stderr"
     }
-    @{ pid = $process.Id; port = $port; url = $url; executable = $process.Path
+    @{ pid = $process.Id; port = $port; url = $url; executable = $process.Path; root = $root
        startedUtc = $process.StartTime.ToUniversalTime().Ticks.ToString()
     } | ConvertTo-Json | Set-Content -LiteralPath $stateFile -Encoding UTF8
   } catch {
