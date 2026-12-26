@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
-function app(language = 'en') {
+function app(language = 'en', storage = { lang: language }) {
   const elements = Object.fromEntries(
     [...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, {
       textContent: '', innerHTML: '', value: '', hidden: id === 'result',
@@ -17,7 +17,7 @@ function app(language = 'en') {
   elements.enz.value = 'EcoRI,BamHI,HindIII';
   const context = vm.createContext({
     ...elements,
-    localStorage: { lang: language },
+    localStorage: storage,
     navigator: { language },
     document: {
       documentElement: {},
@@ -39,6 +39,37 @@ function app(language = 'en') {
     },
   };
 }
+
+test('changes language for displayed results and errors, even without storage', () => {
+  const inspector = app('en', {
+    get lang() { throw new Error('storage disabled'); },
+    set lang(value) { throw new Error('storage disabled'); },
+  });
+  const elements = inspector.analyze('GAATTC');
+  elements.lang.onclick();
+  assert.match(elements.summary.textContent, /^長さ/);
+  assert.match(elements.cuts.innerHTML, /酵素/);
+  inspector.analyze('?');
+  elements.lang.onclick();
+  assert.equal(elements.error.textContent, 'Only IUPAC DNA characters are accepted.');
+});
+
+test('ignores unknown stored languages and invalidates stale output on either edit', () => {
+  const inspector = app('ja', { lang: 'unsupported' });
+  for (const field of ['seq', 'enz']) {
+    const elements = inspector.analyze('GAATTC');
+    assert.match(elements.summary.textContent, /^長さ/);
+    elements[field].oninput();
+    assert.equal(elements.result.hidden, true);
+    inspector.analyze('');
+    elements[field].oninput();
+    assert.equal(elements.error.textContent, '');
+  }
+});
+
+test('Unicode case expansion cannot silently introduce DNA bases', () => {
+  assert.equal(app().analyze('AßG').result.hidden, true);
+});
 
 for (const [language, unsupported, noHit] of [['en', 'Unsupported enzyme', 'None'], ['ja', '未登録の酵素', 'なし']]) {
   test(`recognizes enzyme names and distinguishes an unsupported enzyme (${language})`, () => {

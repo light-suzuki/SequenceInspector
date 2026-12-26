@@ -41,6 +41,9 @@ verifies the HTTP response, then opens the browser. The chosen URL is printed in
 the terminal and saved only in `.runtime\run.json`.
 
 8765が使用中でも失敗せず、8765〜8785から空きポートを選んでHTTP応答確認後に開きます。
+同じフォルダで再起動すると、すでに動いているサーバーを再利用します。停止時は
+プロセスID、実行ファイル、起動時刻を照合します。旧版の記録などで照合できない場合、
+プロセスは停止せず警告を表示します。
 
 Stop only the server started by this clone:
 

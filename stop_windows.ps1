@@ -5,8 +5,19 @@ if (-not (Test-Path $stateFile)) {
   Write-Host "Sequence Inspector is not running."
   exit 0
 }
-$state = Get-Content $stateFile -Raw | ConvertFrom-Json
-$process = Get-Process -Id $state.pid -ErrorAction SilentlyContinue
-if ($process) { Stop-Process -Id $process.Id }
-Remove-Item $stateFile -Force
-Write-Host "Sequence Inspector stopped."
+. (Join-Path $PSScriptRoot 'server_state.ps1')
+$lock = [IO.File]::Open((Join-Path $runtime 'server.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+try {
+  $state = Get-Content -LiteralPath $stateFile -Raw | ConvertFrom-Json
+  $process = Get-InspectorServer $state
+  if ($process) {
+    Stop-Process -InputObject $process
+    if (!$process.WaitForExit(5000)) { throw "Server did not stop." }
+    Write-Host "Sequence Inspector stopped."
+  } else {
+    Write-Warning "Stale or unverified server record. No process was stopped."
+  }
+  Remove-Item -LiteralPath $stateFile -Force
+} finally {
+  $lock.Dispose()
+}
